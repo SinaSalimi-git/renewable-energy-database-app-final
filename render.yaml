@@ -1,0 +1,16 @@
+# Render blueprint: New + > Blueprint, point it at the GitHub repo.
+services:
+  - type: web
+    name: renewable-energy
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL        # paste the Supabase connection string in the Render dashboard
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true

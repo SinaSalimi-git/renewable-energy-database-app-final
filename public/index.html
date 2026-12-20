@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Renewable Energy Management System</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div>
+        <strong>RenewGrid</strong>
+        <small>Energy management</small>
+      </div>
+    </div>
+    <nav id="nav" aria-label="Main"></nav>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn" aria-label="Toggle menu">☰</button>
+      <h1 id="pageTitle">Dashboard</h1>
+      <span class="spacer"></span>
+      <span class="muted" id="rangeLabel"></span>
+    </header>
+    <main id="view" tabindex="-1"></main>
+  </div>
+
+  <div class="tooltip" id="tooltip" role="tooltip"></div>
+
+  <script>
+    // Data comes from the PostgreSQL-backed API. Not logged in -> login page; wrong group -> Manage page.
+    function load(src) { return new Promise((ok, fail) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = fail; document.body.appendChild(s); }); }
+    (async () => {
+      const r = await fetch("/api/data", { cache: "no-store" });
+      if (r.status === 401) { location.href = "/login.html"; return; }
+      if (r.status === 403) { location.href = "/manage.html"; return; }
+      if (!r.ok) {
+        document.getElementById("view").innerHTML = '<div class="empty">Could not load data from the database. Check DATABASE_URL and that the tables exist.</div>';
+        return;
+      }
+      window.DB = await r.json(); window.DB_SOURCE = "PostgreSQL (live)";
+      await load("app.js");
+      document.getElementById("sidebar").insertAdjacentHTML("beforeend",
+        '<div class="nav-group">Account</div>' +
+        '<a class="nav-link" href="/manage.html">Manage data &rarr;</a>' +
+        '<button class="nav-link" id="logout">Log out</button>');
+      document.getElementById("logout").onclick = async () => { await fetch("/api/logout", { method: "POST" }); location.href = "/login.html"; };
+    })();
+  </script>
+</body>
+</html>

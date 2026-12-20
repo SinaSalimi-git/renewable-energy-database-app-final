@@ -1,0 +1,35 @@
+/* Extra styles for login.html and manage.html (the base look comes from styles.css) */
+.btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn.primary:hover { filter: brightness(1.08); background: var(--accent); }
+.btn.danger { color: var(--bad); }
+.btn.small { padding: 3px 9px; font-size: 13px; }
+a.btn { text-decoration: none; display: inline-block; }
+.small { font-size: 13px; }
+.error { color: var(--bad); margin: 8px 0 0; font-size: 14px; }
+
+.login-body { align-items: center; justify-content: center; padding: 16px; }
+.login-card { width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 14px; }
+label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+input, select, textarea {
+  font: inherit; color: var(--text); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; width: 100%;
+}
+input:disabled { background: var(--surface-2); color: var(--muted); }
+
+dialog { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); padding: 22px; width: min(520px, 94vw); box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+dialog::backdrop { background: rgba(0,0,0,.4); }
+dialog h2 { font-size: 18px; margin-bottom: 14px; }
+.fields { display: grid; gap: 12px; max-height: 60vh; overflow: auto; padding: 2px; }
+.dlg-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+.req::after { content: " *"; color: var(--bad); }
+
+td.actions, th.actions { text-align: right; width: 1%; cursor: default; }
+td.actions .btn { margin-left: 6px; }
+.notice { padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; background: var(--accent-soft); color: var(--accent); }
+.notice.bad { background: color-mix(in srgb, var(--bad) 14%, transparent); color: var(--bad); }
+.cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-bottom: 18px; }
+.card form { display: grid; gap: 10px; margin-top: 8px; }
+.report-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.report-list .btn.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+pre.sql { background: var(--surface-2); padding: 12px; border-radius: 8px; overflow: auto; font-size: 12.5px; max-height: 320px; }
+details { margin-top: 12px; }

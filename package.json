@@ -1,0 +1,15 @@
+{
+  "name": "renewable-energy-final",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Renewable Energy Management System - CMPE344 term project (Express + PostgreSQL/Supabase)",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "setup-db": "node --env-file-if-exists=.env setup-db.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  }
+}

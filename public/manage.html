@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manage data · RenewGrid</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="manage.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span>
+      <div><strong>RenewGrid</strong><small>Manage data</small></div></div>
+    <nav id="nav" aria-label="Main"></nav>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn" aria-label="Toggle menu">☰</button>
+      <h1 id="pageTitle">Manage data</h1>
+      <span class="spacer"></span>
+      <a class="btn" id="dashLink" href="/index.html" hidden>Dashboard</a>
+      <span class="muted" id="who"></span>
+      <button class="btn" id="logout">Log out</button>
+    </header>
+    <main id="view" tabindex="-1"></main>
+  </div>
+
+  <dialog id="dlg">
+    <form id="dlgForm" method="dialog">
+      <h2 id="dlgTitle"></h2>
+      <div id="dlgFields" class="fields"></div>
+      <p class="error" id="dlgError" role="alert" hidden></p>
+      <div class="dlg-actions">
+        <button class="btn" type="button" id="dlgCancel">Cancel</button>
+        <button class="btn primary" type="submit" id="dlgSave">Save</button>
+      </div>
+    </form>
+  </dialog>
+  <script src="manage.js"></script>
+</body>
+</html>

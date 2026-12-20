@@ -1,0 +1,109 @@
+// Renewable Energy Management System - paste this whole file into dbdiagram.io
+// Each foreign key column carries its own relationship (ref: > parent_table.column)
+Project renewable_energy_dbms {
+  database_type: 'PostgreSQL'
+  Note: 'CMPE343 term project - 11 tables'
+}
+
+Table site {
+  site_id    int [pk, increment]
+  name       varchar(100) [not null, unique]
+  region     varchar(100) [not null]
+  address    varchar(200)
+  latitude   decimal(9,6) [note: 'between -90 and 90']
+  longitude  decimal(9,6) [note: 'between -180 and 180']
+}
+
+Table energy_source {
+  source_id    int [pk, increment]
+  name         varchar(50) [not null, unique, note: 'solar, wind, hydro, biomass']
+  description  text
+}
+
+Table power_plant {
+  plant_id           int [pk, increment]
+  site_id           int [not null, ref: > site.site_id]
+  source_id         int [not null, ref: > energy_source.source_id]
+  name               varchar(100) [not null, unique]
+  capacity_mw        decimal(10,2) [not null, note: 'must be > 0']
+  commissioned_date  date [not null]
+  status             varchar(20) [not null, default: 'operational', note: 'operational, under_maintenance, decommissioned']
+}
+
+Table equipment {
+  equipment_id    int [pk, increment]
+  plant_id          int [not null, ref: > power_plant.plant_id]
+  equipment_type  varchar(50) [not null]
+  model           varchar(100)
+  install_date    date [not null]
+  status          varchar(20) [not null, default: 'operational', note: 'operational, faulty, retired']
+}
+
+Table energy_production {
+  production_id  int [pk, increment]
+  plant_id          int [not null, ref: > power_plant.plant_id]
+  reading_time   timestamp [not null]
+  kwh_generated  decimal(12,2) [not null, note: 'must be >= 0']
+
+  indexes {
+    (plant_id, reading_time) [unique]
+  }
+}
+
+Table customer {
+  customer_id    int [pk, increment]
+  name           varchar(150) [not null]
+  customer_type  varchar(20) [not null, note: 'residential, commercial, industrial, grid']
+  email          varchar(150) [unique]
+  phone          varchar(30)
+  city           varchar(100)
+}
+
+Table contract {
+  contract_id    int [pk, increment]
+  customer_id       int [not null, ref: > customer.customer_id]
+  plant_id          int [not null, ref: > power_plant.plant_id]
+  start_date     date [not null]
+  end_date       date [not null, note: 'must be after start_date']
+  price_per_kwh  decimal(8,4) [not null, note: 'must be > 0']
+}
+
+Table invoice {
+  invoice_id    int [pk, increment]
+  contract_id       int [not null, ref: > contract.contract_id]
+  issue_date    date [not null, default: `CURRENT_DATE`]
+  period_start  date [not null]
+  period_end    date [not null, note: 'must be >= period_start']
+  kwh_consumed  decimal(12,2) [not null, note: 'must be >= 0']
+  amount        decimal(12,2) [not null, note: 'must be >= 0']
+  paid_status   varchar(10) [not null, default: 'pending', note: 'pending, paid, overdue']
+}
+
+Table employee {
+  employee_id  int [pk, increment]
+  full_name    varchar(150) [not null]
+  role         varchar(80) [not null]
+  hire_date    date [not null]
+  salary       decimal(10,2) [not null, note: 'must be > 0']
+}
+
+Table plant_assignment {
+  assignment_id  int [pk, increment]
+  employee_id       int [not null, ref: > employee.employee_id]
+  plant_id          int [not null, ref: > power_plant.plant_id]
+  assigned_date  date [not null, default: `CURRENT_DATE`]
+
+  indexes {
+    (employee_id, plant_id) [unique]
+  }
+}
+
+Table maintenance {
+  maintenance_id    int [pk, increment]
+  equipment_id      int [not null, ref: > equipment.equipment_id]
+  employee_id       int [ref: > employee.employee_id]
+  maintenance_date  date [not null]
+  maintenance_type  varchar(20) [not null, note: 'preventive, corrective, inspection']
+  cost              decimal(10,2) [not null, default: 0, note: 'must be >= 0']
+  description       text
+}

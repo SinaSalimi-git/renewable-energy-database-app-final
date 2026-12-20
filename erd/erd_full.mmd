@@ -1,0 +1,99 @@
+erDiagram
+    energy_type ||--o{ power_plant : "of_type"
+    power_plant ||--o{ generation_unit : "has_unit"
+    power_plant ||--o{ employee : "works_at"
+    power_plant ||--o{ production_log : "produces"
+    power_plant ||--o{ weather_log : "records"
+    power_plant ||--o{ contract : "supplies"
+    customer ||--o{ contract : "signs"
+    contract ||--o{ invoice : "bills"
+    generation_unit ||--o{ maintenance : "requires"
+    maintenance ||--o{ performs : "involves"
+    employee ||--o{ performs : "performs"
+    employee |o--o{ employee : "supervises"
+    user_group ||--o{ app_user : "has_members"
+    employee |o--o| app_user : "staff_login"
+    customer |o--o| app_user : "customer_login"
+
+    energy_type { int type_id PK
+        string type_name UK
+        decimal co2_saved_kg_per_mwh }
+    power_plant { int plant_id PK
+        string plant_name
+        decimal capacity_mw
+        date commission_date
+        string status
+        string city
+        string region
+        int type_id FK }
+    generation_unit { int unit_id PK
+        int plant_id FK
+        string serial_no UK
+        string unit_type
+        decimal rated_kw
+        date install_date
+        string status }
+    employee { int employee_id PK
+        string first_name
+        string last_name
+        string position
+        date hire_date
+        decimal salary
+        int plant_id FK
+        int supervisor_id FK }
+    production_log { int plant_id PK
+        date log_date PK
+        decimal kwh_produced
+        decimal operating_hours }
+    weather_log { int plant_id PK
+        date record_date PK
+        decimal wind_speed_ms
+        decimal solar_irradiance
+        decimal avg_temp_c }
+    maintenance { int maintenance_id PK
+        int unit_id FK
+        string maint_type
+        date start_date
+        date end_date
+        decimal cost }
+    performs { int employee_id PK
+        int maintenance_id PK
+        decimal hours_worked }
+    customer { int customer_id PK
+        string customer_name
+        string customer_type
+        string email UK
+        string city }
+    contract { int contract_id PK
+        int customer_id FK
+        int plant_id FK
+        date start_date
+        date end_date
+        decimal price_per_kwh }
+    invoice { int invoice_id PK
+        int contract_id FK
+        date issue_date
+        date due_date
+        date paid_date
+        decimal kwh_billed
+        decimal amount }
+    user_group { int group_id PK
+        string group_name UK
+        string description }
+    app_user { int user_id PK
+        string username UK
+        string password_hash
+        int group_id FK
+        int employee_id FK
+        int customer_id FK
+        boolean is_active
+        timestamp created_at
+        timestamp last_login }
+    audit_log { int log_id PK
+        string table_name
+        int record_id
+        string action
+        string old_value
+        string new_value
+        timestamp changed_at
+        string changed_by }
