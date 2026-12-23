@@ -1325,16 +1325,3 @@ The connection string comes from the environment variable `DATABASE_URL` (a `.en
 The repository contains the ER diagrams (`erd/`), DDL (`ddl/`), DML (`dml/`), SQL queries with result screenshots (`queries/`),
 PL/pgSQL code (`plsql/`), the web application (`public/`, `server.js`, `tables.js`, `db.js`) and this report (`report/`).
 The `README.md` explains how to create the database, run the application and deploy it.
-
-### Contribution of each member
-
-| Member      | Contribution                                                        |
-| ----------- | ------------------------------------------------------------------- |
-| SINA SALIMI | Designed the ER diagram and created the database schema and tables. |
-
-    Prepared SQL queries, DDL and DML scripts, and implemented database
-    Developed the web application and integrated it with the Supabase database.
-    Implemented PL/pgSQL functions, procedures and triggers, and tested database operations.
-    Prepared the project report, README documentation, and assisted with testing and deployment. |
-
-|
