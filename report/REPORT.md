@@ -20,22 +20,22 @@ The database is PostgreSQL, hosted on Supabase. The web application (Node.js + E
 
 ### 1.2 Assumptions
 
-* One plant has exactly one energy type (solar, wind or hydro); a plant has many generation units.
-* Production and weather are recorded once per plant per day, so (plant, date) is their primary key and they are deleted together with their plant.
-* A customer signs a contract for one plant at a price per kWh; a contract has many invoices. An empty contract end date means the contract is open-ended.
-* A maintenance job is done on one generation unit by one or more employees (table `performs`, with the hours each one worked). A job without an end date is still in progress.
-* An employee can have a supervisor, who is another employee.
-* A login belongs either to an employee (staff) or to a customer, never to both. Passwords are stored only as bcrypt hashes.
-* Money is in euros; energy in kWh (production) and MWh (reports); sample data covers 15 Nov to 14 Dec 2026.
+- One plant has exactly one energy type (solar, wind or hydro); a plant has many generation units.
+- Production and weather are recorded once per plant per day, so (plant, date) is their primary key and they are deleted together with their plant.
+- A customer signs a contract for one plant at a price per kWh; a contract has many invoices. An empty contract end date means the contract is open-ended.
+- A maintenance job is done on one generation unit by one or more employees (table `performs`, with the hours each one worked). A job without an end date is still in progress.
+- An employee can have a supervisor, who is another employee.
+- A login belongs either to an employee (staff) or to a customer, never to both. Passwords are stored only as bcrypt hashes.
+- Money is in euros; energy in kWh (production) and MWh (reports); sample data covers 15 Nov to 14 Dec 2026.
 
 ### 1.3 Project members
 
-| Student no. | Name |
-| --- | --- |
-| _TODO_ | Sina Salimi |
-| _TODO_ | _TODO_ |
-| _TODO_ | _TODO_ |
-| _TODO_ | _TODO_ |
+| Student no. | Name        |
+| ----------- | ----------- |
+| _TODO_      | Sina Salimi |
+| _TODO_      | _TODO_      |
+| _TODO_      | _TODO_      |
+| _TODO_      | _TODO_      |
 
 ---
 
@@ -952,7 +952,6 @@ Result:
 
 ![Q15 result](../queries/Q15.png)
 
-
 ### 2.5 PL/pgSQL blocks and results
 
 Five functions/procedures and three triggers (PostgreSQL's PL/SQL). The test script is `plsql/test_plsql.sql`; it runs in a transaction that is rolled back.
@@ -1227,17 +1226,17 @@ ROLLBACK;
 
 **TODO:** run `plsql/test_plsql.sql` in the Supabase SQL editor and paste one screenshot per block here (the expected result of each step is written in its comment):
 
-| Block | Screenshot |
-| --- | --- |
-| 1. `authenticate_user` | _TODO_ |
-| 2. `calc_invoice_amount` | _TODO_ |
-| 3. `create_invoice` | _TODO_ |
-| 4. `mark_invoice_paid` | _TODO_ |
-| 5. `plant_co2_saved_tonnes` | _TODO_ |
-| 6. `get_overdue_invoices` | _TODO_ |
-| 7. trigger `invoice_before_write` | _TODO_ |
-| 8. trigger `maintenance_sync_unit` | _TODO_ |
-| 9. trigger `employee_salary_audit` | _TODO_ |
+| Block                              | Screenshot |
+| ---------------------------------- | ---------- |
+| 1. `authenticate_user`             | _TODO_     |
+| 2. `calc_invoice_amount`           | _TODO_     |
+| 3. `create_invoice`                | _TODO_     |
+| 4. `mark_invoice_paid`             | _TODO_     |
+| 5. `plant_co2_saved_tonnes`        | _TODO_     |
+| 6. `get_overdue_invoices`          | _TODO_     |
+| 7. trigger `invoice_before_write`  | _TODO_     |
+| 8. trigger `maintenance_sync_unit` | _TODO_     |
+| 9. trigger `employee_salary_audit` | _TODO_     |
 
 ---
 
@@ -1257,22 +1256,29 @@ parameterised SQL (values are never pasted into SQL text). Which tables and colu
 const { Pool, types } = require("pg");
 
 // Return values in the same shape the front end expects:
-types.setTypeParser(1082, v => v);                                  // DATE    -> 'YYYY-MM-DD' string
-types.setTypeParser(1700, v => (v === null ? null : parseFloat(v))); // NUMERIC -> number
-types.setTypeParser(20,   v => (v === null ? null : parseInt(v, 10))); // BIGINT (COUNT, SUM of ints) -> number
+types.setTypeParser(1082, (v) => v); // DATE    -> 'YYYY-MM-DD' string
+types.setTypeParser(1700, (v) => (v === null ? null : parseFloat(v))); // NUMERIC -> number
+types.setTypeParser(20, (v) => (v === null ? null : parseInt(v, 10))); // BIGINT (COUNT, SUM of ints) -> number
 
 if (!process.env.DATABASE_URL) {
-  console.error("DATABASE_URL is not set. Copy .env.example to .env and fill it in (see README).");
+  console.error(
+    "DATABASE_URL is not set. Copy .env.example to .env and fill it in (see README)."
+  );
 }
 
-const isLocal = /@(localhost|127\.0\.0\.1)/.test(process.env.DATABASE_URL || "");
+const isLocal = /@(localhost|127\.0\.0\.1)/.test(
+  process.env.DATABASE_URL || ""
+);
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: isLocal || process.env.DB_SSL === "false" ? false : { rejectUnauthorized: false }, // Supabase needs SSL
-  max: 5
+  ssl:
+    isLocal || process.env.DB_SSL === "false"
+      ? false
+      : { rejectUnauthorized: false }, // Supabase needs SSL
+  max: 5,
 });
 
-pool.on("error", e => console.error("Unexpected DB pool error:", e.message));
+pool.on("error", (e) => console.error("Unexpected DB pool error:", e.message));
 module.exports = pool;
 ```
 
@@ -1282,39 +1288,39 @@ The connection string comes from the environment variable `DATABASE_URL` (a `.en
 
 **TODO:** add a screenshot of each screen (browser) and of the code that implements it (editor). Each screen is one table, handled by the same generic code in `public/manage.js` (UI) and `server.js` (`/api/t/:table`).
 
-| # | Screen | Tables | What it does | Code |
-| --- | --- | --- | --- | --- |
-| 1 | Login | `app_user`, `user_group` | Checks the password with the PL/pgSQL function `authenticate_user`, opens a session | `public/login.html`, `server.js` (`/api/login`) |
-| 2 | Dashboard | all business tables | KPIs and charts for admin and manager | `public/index.html`, `public/app.js` |
-| 3 | Power plants / Energy types | `power_plant`, `energy_type` | Add, edit, delete; energy type is a drop-down | `public/manage.js` |
-| 4 | Generation units | `generation_unit` | Add, edit, delete units of a plant | `public/manage.js` |
-| 5 | Employees | `employee` | Add, edit, delete; supervisor is a drop-down. Salary changes are logged by a trigger | `public/manage.js` |
-| 6 | Customers / Contracts / Invoices | `customer`, `contract`, `invoice` | Add, edit, delete; empty invoice amount is filled by a trigger | `public/manage.js` |
-| 7 | Production log / Weather log | `production_log`, `weather_log` | Add, edit, delete daily records | `public/manage.js` |
-| 8 | Maintenance / Maintenance staff | `maintenance`, `performs` | Add, edit, delete jobs and who worked on them; a trigger updates the unit status | `public/manage.js` |
-| 9 | Users | `app_user`, `user_group` | Admin creates users, assigns groups, resets passwords | `public/manage.js` |
-| 10 | Reports | all | Runs Q1 to Q15 live | `public/manage.js`, `server.js` (`/api/reports`) |
-| 11 | Billing actions | `invoice`, `contract`, `power_plant` | Calls the PL/pgSQL procedures and functions | `public/manage.js`, `server.js` (`/api/proc/*`) |
+| #   | Screen                           | Tables                               | What it does                                                                         | Code                                             |
+| --- | -------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------ | ------------------------------------------------ |
+| 1   | Login                            | `app_user`, `user_group`             | Checks the password with the PL/pgSQL function `authenticate_user`, opens a session  | `public/login.html`, `server.js` (`/api/login`)  |
+| 2   | Dashboard                        | all business tables                  | KPIs and charts for admin and manager                                                | `public/index.html`, `public/app.js`             |
+| 3   | Power plants / Energy types      | `power_plant`, `energy_type`         | Add, edit, delete; energy type is a drop-down                                        | `public/manage.js`                               |
+| 4   | Generation units                 | `generation_unit`                    | Add, edit, delete units of a plant                                                   | `public/manage.js`                               |
+| 5   | Employees                        | `employee`                           | Add, edit, delete; supervisor is a drop-down. Salary changes are logged by a trigger | `public/manage.js`                               |
+| 6   | Customers / Contracts / Invoices | `customer`, `contract`, `invoice`    | Add, edit, delete; empty invoice amount is filled by a trigger                       | `public/manage.js`                               |
+| 7   | Production log / Weather log     | `production_log`, `weather_log`      | Add, edit, delete daily records                                                      | `public/manage.js`                               |
+| 8   | Maintenance / Maintenance staff  | `maintenance`, `performs`            | Add, edit, delete jobs and who worked on them; a trigger updates the unit status     | `public/manage.js`                               |
+| 9   | Users                            | `app_user`, `user_group`             | Admin creates users, assigns groups, resets passwords                                | `public/manage.js`                               |
+| 10  | Reports                          | all                                  | Runs Q1 to Q15 live                                                                  | `public/manage.js`, `server.js` (`/api/reports`) |
+| 11  | Billing actions                  | `invoice`, `contract`, `power_plant` | Calls the PL/pgSQL procedures and functions                                          | `public/manage.js`, `server.js` (`/api/proc/*`)  |
 
 **TODO:** one screenshot per row above, for example: login with a wrong password, an add dialog, an edit dialog, a delete confirmation, a report result, the billing actions page, the same menu seen as a technician and as a customer (to show the user groups).
 
 ### 3.4 Roles
 
-| Group | Access |
-| --- | --- |
-| admin | everything, including users and the audit log |
-| manager | all business data, reports, billing actions, audit log |
-| engineer | units, maintenance, production and weather logs; reports |
-| technician | units, maintenance, production and weather logs |
-| customer | read-only: own customer record, contracts and invoices |
+| Group      | Access                                                   |
+| ---------- | -------------------------------------------------------- |
+| admin      | everything, including users and the audit log            |
+| manager    | all business data, reports, billing actions, audit log   |
+| engineer   | units, maintenance, production and weather logs; reports |
+| technician | units, maintenance, production and weather logs          |
+| customer   | read-only: own customer record, contracts and invoices   |
 
 ---
 
 ## 4. GitHub
 
-* Repository: **TODO** https://github.com/_username_/_repository_ (must be public when the report is submitted; all members are collaborators)
-* Deployed application: **TODO** https://_name_.onrender.com
-* Database: Supabase project **TODO** _name_
+- Repository:https://github.com/SinaSalimi-git/renewable-energy-database-app-final
+- Deployed application: renewable-energy-database-appication
+- Database: Supabase project **TODO** _name_
 
 The repository contains the ER diagrams (`erd/`), DDL (`ddl/`), DML (`dml/`), SQL queries with result screenshots (`queries/`),
 PL/pgSQL code (`plsql/`), the web application (`public/`, `server.js`, `tables.js`, `db.js`) and this report (`report/`).
@@ -1322,6 +1328,13 @@ The `README.md` explains how to create the database, run the application and dep
 
 ### Contribution of each member
 
-| Member | Contribution |
-| --- | --- |
-| _TODO_ | _TODO_ |
+| Member      | Contribution                                                        |
+| ----------- | ------------------------------------------------------------------- |
+| SINA SALIMI | Designed the ER diagram and created the database schema and tables. |
+
+    Prepared SQL queries, DDL and DML scripts, and implemented database
+    Developed the web application and integrated it with the Supabase database.
+    Implemented PL/pgSQL functions, procedures and triggers, and tested database operations.
+    Prepared the project report, README documentation, and assisted with testing and deployment. |
+
+|
